@@ -72,8 +72,10 @@ def fetch_shopify(src, session):
     pattern = re.compile(src["variant_filter"], re.I) if src.get("variant_filter") else None
     matched = [v for v in variants if not pattern or pattern.search(v["title"])]
     if not matched:
-        sample = " | ".join(sorted({v["title"] for v in variants})[:8])
-        raise ValueError(f"no variants matched variant_filter; titles look like: {sample}")
+        parts = [v["title"].split(" / ") for v in variants]
+        cols = [sorted({p[i] for p in parts if len(p) > i}) for i in range(max(map(len, parts)))]
+        sample = "; ".join(f"option {i + 1}: " + ", ".join(c[:12]) for i, c in enumerate(cols))
+        raise ValueError(f"no variants matched variant_filter. {sample}"[:900])
     in_stock = [v for v in matched if v["available"]]
     best = min(in_stock or matched, key=lambda v: v["price"])
     return {
