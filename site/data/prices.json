@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T17:15:14+00:00",
+ "updated": "2026-12-15T17:16:08+00:00",
  "items": [
   {
    "id": "elegoo-pla-1kg",
@@ -8,17 +8,17 @@
    "material": "PLA",
    "kg": 1,
    "retailer": "Elegoo US",
-   "url": "https://us.elegoo.com/products/elegoo-pla-filament-1-75mm-3d-printer-filament-1kg-spool-2-2-lbs",
-   "price": null,
-   "variant": null,
-   "in_stock": null,
-   "currency": null,
-   "last_ok": null,
+   "url": "https://us.elegoo.com/products/pla-filament-1-75mm-colored-1kg",
+   "price": 13.99,
+   "variant": "PLA (RFID) / Black",
+   "in_stock": true,
+   "currency": "USD",
+   "checked": "2026-12-15T17:16:08+00:00",
+   "last_ok": "2026-12-15T17:16:08+00:00",
+   "stale": false,
+   "error": null,
    "prev_price": null,
-   "changed": null,
-   "checked": "2026-12-15T17:15:14+00:00",
-   "stale": true,
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://us.elegoo.com/products/elegoo-pla-filament-1-75mm-3d-printer-filament-1kg-spool-2-2-lbs.json"
+   "changed": null
   },
   {
    "id": "elegoo-pla-10kg",
@@ -32,8 +32,8 @@
    "variant": "PLA / Yellow",
    "in_stock": true,
    "currency": "USD",
-   "checked": "2026-12-15T17:15:14+00:00",
-   "last_ok": "2026-12-15T17:15:14+00:00",
+   "checked": "2026-12-15T17:16:08+00:00",
+   "last_ok": "2026-12-15T17:16:08+00:00",
    "stale": false,
    "error": null,
    "prev_price": null,
@@ -51,8 +51,8 @@
    "variant": "Refill / Black",
    "in_stock": true,
    "currency": "USD",
-   "checked": "2026-12-15T17:15:14+00:00",
-   "last_ok": "2026-12-15T17:15:14+00:00",
+   "checked": "2026-12-15T17:16:08+00:00",
+   "last_ok": "2026-12-15T17:16:08+00:00",
    "stale": false,
    "error": null,
    "prev_price": null,
@@ -64,8 +64,8 @@
    "name": "PolyTerra PLA",
    "material": "PLA",
    "kg": 1,
-   "retailer": "Polymaker US",
-   "url": "https://us-wholesale.polymaker.com/products/polyterra-pla",
+   "retailer": "Polymaker",
+   "url": "https://us.polymaker.com/products/polyterra-pla",
    "price": null,
    "variant": null,
    "in_stock": null,
@@ -73,9 +73,9 @@
    "last_ok": null,
    "prev_price": null,
    "changed": null,
-   "checked": "2026-12-15T17:15:14+00:00",
+   "checked": "2026-12-15T17:16:08+00:00",
    "stale": true,
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://us-wholesale.polymaker.com/products/polyterra-pla.json"
+   "error": "HTTPError: 404 Client Error: Not Found for url: https://us.polymaker.com/products/polyterra-pla.json"
   },
   {
    "id": "prusament-pla-printedsolid",
@@ -89,31 +89,12 @@
    "variant": "Default Title",
    "in_stock": true,
    "currency": "USD",
-   "checked": "2026-12-15T17:15:14+00:00",
-   "last_ok": "2026-12-15T17:15:14+00:00",
+   "checked": "2026-12-15T17:16:08+00:00",
+   "last_ok": "2026-12-15T17:16:08+00:00",
    "stale": false,
    "error": null,
    "prev_price": null,
    "changed": null
-  },
-  {
-   "id": "polyterra-bh",
-   "brand": "Polymaker",
-   "name": "PolyTerra PLA",
-   "material": "PLA",
-   "kg": 1,
-   "retailer": "B&H Photo",
-   "url": "https://www.bhphotovideo.com/c/product/1720674-REG/polymaker_pm70905_polyterra_pla_1_75mm_1000g_rose.html",
-   "price": null,
-   "variant": null,
-   "in_stock": null,
-   "currency": null,
-   "last_ok": null,
-   "prev_price": null,
-   "changed": null,
-   "checked": "2026-12-15T17:15:14+00:00",
-   "stale": true,
-   "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.bhphotovideo.com/c/product/1720674-REG/polymaker_pm70905_polyterra_pla_1_75mm_1000g_rose.html"
   }
  ]
 }
