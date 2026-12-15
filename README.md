@@ -89,6 +89,20 @@ Test one source before you commit to it: `python scraper/fetch_prices.py --only 
 - The script exits with an error only when *every* source fails. That way a single broken product doesn't flood you with alerts, but a real outage still shows up as failed in Actions or journalctl.
 - Requests are spaced 2 s apart (`--delay`). Keep the schedule modest, and check a store's terms if you plan to track a lot of its products.
 
-## Your own entries
+## Adding a deal by hand (Amazon and others)
 
-The "Spotted a better price?" form on the page saves entries in your browser only (localStorage). For a product you want tracked automatically, add it to `sources.json`.
+Amazon can't be tracked automatically for free, so deals from it (or any other site) are added by hand. You can do this from your phone:
+
+1. Go to the repo's **Issues → New issue → Add a price**.
+2. Paste the link and enter the brand, product, price and total weight, then submit.
+3. A workflow saves the price to `manual_prices.json`, replies with the $/kg, closes the issue and republishes the page.
+
+Each entry drops off the page after the number of days you chose (14 by default), so old deals don't linger. To change an entry, edit its issue and close and reopen it. To remove one early, delete it from `manual_prices.json`. Only the repo owner and collaborators can add prices this way; issues from anyone else are ignored.
+
+Free price-drop email alerts from camelcamelcamel or a free Keepa account pair well with this: they watch Amazon, and you add the deals worth sharing.
+
+The "Spotted a better price?" form on the page itself saves entries in your browser only.
+
+## Disclaimer
+
+I used Claude to build this for myself. You're free to use it, but know that it might contain errors or inconsistencies.
