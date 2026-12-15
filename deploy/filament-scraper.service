@@ -1,0 +1,10 @@
+[Unit]
+Description=Fetch filament prices
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/filament-price-tracker
+ExecStart=/home/pi/filament-price-tracker/.venv/bin/python scraper/fetch_prices.py

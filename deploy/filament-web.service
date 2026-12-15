@@ -1,0 +1,12 @@
+[Unit]
+Description=Filament price tracker web page
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/filament-price-tracker/site
+ExecStart=/usr/bin/python3 -m http.server 8080
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

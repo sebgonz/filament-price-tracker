@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filament price finder</title>
+<meta name="description" content="A 3D printer filament price comparison tool that ranks spools and bundles by cost per kilogram. Filter by material, brand, pack size and maximum price, and add your own price sightings. Clean white layout with ultramarine bars showing price per kg, like a price tracker or deal aggregator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d6170,#a1a4b6);--line:light-dark(#e3e5ec,#262839);--soft:light-dark(#f3f4f8,#161828);--acc:light-dark(#1d2bd8,#8d97ff);--accbg:light-dark(#e8eafd,#1d2150);--good:light-dark(#0b7a43,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer}
+button.pri{background:var(--acc);color:light-dark(#fff,#0d0e18);border-color:var(--acc);font-weight:600}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);padding:28px 0 22px}
+header .k{color:var(--mute);font-size:14px;margin:0 0 8px}
+header h1{font-size:clamp(32px,5vw,50px)}
+header h1 b{font-weight:600;color:var(--acc)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.fig{background:var(--soft);border-radius:10px;padding:12px 14px}
+.fig span{display:block;font-size:13px;color:var(--mute)}
+.fig strong{font-size:26px;font-variant-numeric:tabular-nums}
+.fig small{display:block;font-size:13px;color:var(--mute)}
+</style>
+<header><div class="wrap">
+<p class="k">Price per kilogram across major brands and retailers, US dollars</p>
+<h1 id="headline">Finding the cheapest filament…</h1>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<style>
+.controls{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.ctl{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.ctl label{font-size:13px;color:var(--mute);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:36px;border-radius:999px;padding:0 14px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#0d0e18);border-color:var(--acc)}
+@media(max-width:800px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.ctl .q{grid-column:1/-1}.controls{position:static}}
+</style>
+<section class="controls"><div class="wrap">
+<div class="ctl">
+<div class="q"><label for="q">Search brand, product, retailer</label><input id="q" type="search" placeholder="e.g. Overture, matte, Newegg"></div>
+<div><label for="brand">Brand</label><select id="brand"></select></div>
+<div><label for="pack">Pack</label><select id="pack"><option value="">Any size</option><option value="single">Single spool</option><option value="bulk">Bundles (2 kg+)</option></select></div>
+<div><label for="max">Max $/kg</label><input id="max" type="number" min="0" step="1" inputmode="decimal" placeholder="No limit"></div>
+<div><label for="sort">Sort</label><select id="sort"><option value="kg">Lowest $/kg</option><option value="total">Lowest total price</option><option value="brand">Brand A–Z</option></select></div>
+</div>
+<div class="chips" id="mats" role="group" aria-label="Material"></div>
+</div></section>
+
+<style>
+main{padding:20px 0 10px}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:14px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 92px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row h3{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+.row .sub{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--soft);margin-right:4px}
+.tag.best{background:var(--accbg);color:var(--acc)}
+.tag.mine{background:light-dark(#e3f5ec,#123324);color:var(--good)}
+.bar{height:26px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;opacity:.85}
+.row.top .bar i{opacity:1}
+.bar+div{font-size:13px;color:var(--mute);margin-top:4px}
+.kg{text-align:right;font-variant-numeric:tabular-nums}
+.kg strong{font-size:22px;display:block;line-height:1.1}
+.kg span{font-size:12px;color:var(--mute)}
+.del{min-height:32px;font-size:13px;padding:0 8px;margin-left:6px}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 80px}.row .barc{grid-column:1/-1;grid-row:2}}
+</style>
+<main class="wrap">
+<div class="meta"><span id="count"></span><span id="updated">Loading prices…</span></div>
+<div id="list"></div>
+</main>
+
+<style>
+.add{background:var(--soft);margin-top:30px;padding:30px 0 34px}
+.add h2{font-size:32px;margin-bottom:6px}
+.add p{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.form label{font-size:13px;color:var(--mute);display:block}
+.form .w2{grid-column:span 2}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#msg{color:var(--good);font-size:14px;align-self:center}
+@media(max-width:700px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="add"><div class="wrap">
+<h2>Spotted a better price?</h2>
+<p>Add it here and it joins the ranking. Your entries stay in this browser only. Shipping is added to the total before the per-kg price is worked out.</p>
+<form class="form" id="f">
+<div><label for="fb">Brand</label><input id="fb" required placeholder="Sunlu"></div>
+<div class="w2"><label for="fn">Product</label><input id="fn" required placeholder="PLA Matte, black"></div>
+<div><label for="fm">Material</label><select id="fm"><option>PLA</option><option>PLA+</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Other</option></select></div>
+<div><label for="fp">Price ($)</label><input id="fp" type="number" step="0.01" min="0" required inputmode="decimal"></div>
+<div><label for="fs">Shipping ($)</label><input id="fs" type="number" step="0.01" min="0" value="0" inputmode="decimal"></div>
+<div><label for="fk">Total weight (kg)</label><input id="fk" type="number" step="0.1" min="0.1" value="1" required inputmode="decimal"></div>
+<div><label for="fr">Retailer</label><input id="fr" placeholder="Amazon"></div>
+<div class="w2"><label for="fu">Link (optional)</label><input id="fu" type="url" placeholder="https://"></div>
+</form>
+<div class="acts"><button class="pri" type="submit" form="f">Add price</button><button type="button" id="copy">Copy all as CSV</button><span id="msg" role="status"></span></div>
+</div></section>
+
+<style>
+footer{padding:22px 0 40px;font-size:14px;color:var(--mute)}
+footer p{max-width:80ch}
+</style>
+<footer class="wrap">
+<p>Prices are fetched automatically from each retailer on a schedule; the time of each check is shown on its row. Treat this as a starting point and confirm on the retailer's page before buying. Bundle prices assume 1 kg spools; per-kg figures exclude shipping and tax unless you add them.</p>
+</footer>
+
+<script>
+{
+let SEED=[],UPDATED=null;
+const ago=iso=>{if(!iso)return"";const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?m+" min ago":m<2880?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago"};
+async function load(){
+  try{
+    const r=await fetch("data/prices.json?t="+Date.now(),{cache:"no-store"});
+    const d=await r.json();UPDATED=d.updated;
+    SEED=(d.items||[]).filter(i=>i.price!=null).map(i=>({id:i.id,brand:i.brand,name:i.name+(i.variant&&i.variant!=="Default Title"?" ("+i.variant+")":""),mat:i.material,price:i.price,ship:0,kg:i.kg,shop:i.retailer,url:i.url,seen:i.stale?"stale, last ok "+ago(i.last_ok):ago(i.checked),stale:i.stale,oos:i.in_stock===false,prev:i.prev_price}));
+    $("updated").textContent=UPDATED?"Live prices, updated "+ago(UPDATED)+" ("+new Date(UPDATED).toLocaleString()+")":"No data yet: run the scraper";
+  }catch(e){$("updated").textContent="Could not load data/prices.json: run the scraper, and serve this folder over HTTP"}
+}
+
+const KEY="filament-prices-mine-v1";
+let mine=[];try{mine=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}};
+const all=()=>[...SEED,...mine];
+const perKg=r=>(r.price+(r.ship||0))/r.kg;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const money=n=>"$"+n.toFixed(2);
+let mat="";
+
+function fillBrands(){
+  const cur=$("brand").value;
+  const bs=[...new Set(all().map(r=>r.brand))].sort((a,b)=>a.localeCompare(b));
+  $("brand").innerHTML='<option value="">All brands</option>'+bs.map(b=>`<option${b===cur?" selected":""}>${esc(b)}</option>`).join("");
+}
+function fillMats(){
+  const ms=["",...new Set(all().map(r=>r.mat))];
+  $("mats").innerHTML=ms.map(m=>`<button type="button" class="chip" data-m="${esc(m)}" aria-pressed="${m===mat}">${m?esc(m):"All materials"}</button>`).join("");
+}
+function header(){
+  const rows=all(),cheap=m=>rows.filter(r=>!m||r.mat===m).sort((a,b)=>perKg(a)-perKg(b))[0];
+  const best=cheap(mat);
+  $("headline").innerHTML=best?`Cheapest ${esc(mat||"filament")} right now: <b>${esc(best.brand)} ${esc(best.name)}</b> at ${money(perKg(best))}/kg`:"No prices yet";
+  const singles=rows.filter(r=>r.kg<=1&&r.mat==="PLA").map(perKg).sort((a,b)=>a-b);
+  const med=singles.length?singles[Math.floor(singles.length/2)]:0;
+  const figs=[
+    ["Best PLA",cheap("PLA")],["Best PLA+",cheap("PLA+")],["Best PETG",cheap("PETG")],["Best TPU",cheap("TPU")]
+  ].filter(f=>f[1]).map(([l,r])=>`<div class="fig"><span>${l}</span><strong>${money(perKg(r))}</strong><small>${esc(r.brand)}, ${r.kg} kg</small></div>`);
+  if(med)figs.push(`<div class="fig"><span>Typical single PLA spool</span><strong>${money(med)}</strong><small>median of ${singles.length} listings</small></div>`);
+  $("figs").innerHTML=figs.join("");
+}
+function render(){
+  const q=$("q").value.trim().toLowerCase(),b=$("brand").value,p=$("pack").value,mx=parseFloat($("max").value),s=$("sort").value;
+  let rows=all().filter(r=>(!mat||r.mat===mat)&&(!b||r.brand===b)&&(!p||(p==="single"?r.kg<=1:r.kg>=2))&&(isNaN(mx)||perKg(r)<=mx)&&(!q||[r.brand,r.name,r.shop,r.mat].join(" ").toLowerCase().includes(q)));
+  rows.sort(s==="total"?(a,c)=>a.price+(a.ship||0)-c.price-(c.ship||0):s==="brand"?(a,c)=>a.brand.localeCompare(c.brand)||perKg(a)-perKg(c):(a,c)=>perKg(a)-perKg(c));
+  const bestBy={};all().forEach(r=>{if(!bestBy[r.mat]||perKg(r)<perKg(bestBy[r.mat]))bestBy[r.mat]=r});
+  const top=Math.max(...rows.map(perKg),1);
+  $("count").textContent=`${rows.length} of ${all().length} listings`;
+  $("list").innerHTML=rows.length?rows.map((r,i)=>{
+    const k=perKg(r),isBest=bestBy[r.mat]===r,isMine=mine.includes(r);
+    const link=r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.shop||"Link")}</a>`:esc(r.shop||"");
+    return `<div class="row${i===0&&s==="kg"?" top":""}">
+<div><h3>${esc(r.brand)} · ${esc(r.name)}</h3><div class="sub"><span class="tag${isBest?" best":""}">${esc(r.mat)}${isBest?" · best":""}</span>${isMine?'<span class="tag mine">yours</span>':""}${r.oos?'<span class="tag">out of stock</span>':""}${r.prev!=null&&r.prev!==r.price?`<span class="tag ${r.price<r.prev?"mine":""}">${r.price<r.prev?"↓":"↑"} from ${money(r.prev)}</span>`:""}${link}${r.seen?" · seen "+esc(r.seen):""}${isMine?`<button class="del" data-del="${esc(r.id)}" aria-label="Remove ${esc(r.brand)} ${esc(r.name)}">Remove</button>`:""}</div></div>
+<div class="barc"><div class="bar"><i style="width:${Math.max(4,k/top*100).toFixed(1)}%"></i></div><div>${money(r.price)}${r.ship?" + "+money(r.ship)+" ship":""} for ${r.kg} kg</div></div>
+<div class="kg"><strong>${money(k)}</strong><span>per kg</span></div></div>`}).join(""):'<p class="empty">Nothing matches those filters. Try raising the max price or clearing the search.</p>';
+  header();
+}
+function refresh(){fillBrands();fillMats();render()}
+
+["q","brand","pack","max","sort"].forEach(id=>$(id).addEventListener("input",render));
+$("mats").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;mat=c.dataset.m;fillMats();render()});
+$("list").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(!d)return;mine=mine.filter(r=>r.id!==d.dataset.del);save();refresh()});
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const r={id:"u"+Date.now(),brand:$("fb").value.trim(),name:$("fn").value.trim(),mat:$("fm").value,price:+$("fp").value,ship:+$("fs").value||0,kg:+$("fk").value||1,shop:$("fr").value.trim(),url:/^https?:\/\//.test($("fu").value)?$("fu").value.trim():"",seen:new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})};
+  if(!r.brand||!r.name||!(r.price>0))return;
+  mine.push(r);save();e.target.reset();$("fs").value=0;$("fk").value=1;
+  $("msg").textContent=`Added at ${money(perKg(r))}/kg`;refresh();
+});
+$("copy").addEventListener("click",async()=>{
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const csv=["Brand,Product,Material,Price,Shipping,Kg,Per kg,Retailer,Seen,Link",...all().sort((a,b)=>perKg(a)-perKg(b)).map(r=>[r.brand,r.name,r.mat,r.price,r.ship||0,r.kg,perKg(r).toFixed(2),r.shop,r.seen,r.url].map(q).join(","))].join("\n");
+  try{await navigator.clipboard.writeText(csv);$("msg").textContent="Copied CSV to clipboard"}catch(err){$("msg").textContent="Copy was blocked by the browser"}
+});
+load().then(refresh);
+setInterval(()=>load().then(refresh),10*60*1000);
+}
+</script>
+</body>
+</html>
