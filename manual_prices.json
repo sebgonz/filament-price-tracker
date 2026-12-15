@@ -1,15 +1,1 @@
-[
- {
-  "id": "manual-1",
-  "brand": "TEST",
-  "name": "Form test, delete me",
-  "material": "PLA",
-  "price": 19.99,
-  "shipping": 0.0,
-  "kg": 2.0,
-  "retailer": "Amazon",
-  "url": "https://www.amazon.com/dp/B07PGY2JP1",
-  "added": "2026-12-15T17:36:46+00:00",
-  "expires": "2026-12-16"
- }
-]
+[]
