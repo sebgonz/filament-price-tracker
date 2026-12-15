@@ -74,8 +74,8 @@ def fetch_shopify(src, session):
     if not matched:
         parts = [v["title"].split(" / ") for v in variants]
         cols = [sorted({p[i] for p in parts if len(p) > i}) for i in range(max(map(len, parts)))]
-        sample = "; ".join(f"option {i + 1}: " + ", ".join(c[:12]) for i, c in enumerate(cols))
-        raise ValueError(f"no variants matched variant_filter. {sample}"[:900])
+        sample = "; ".join(f"option {i + 1}: " + ", ".join(c[:12]) for i, c in reversed(list(enumerate(cols))))
+        raise ValueError(f"no variants matched variant_filter. {sample}"[:950])
     in_stock = [v for v in matched if v["available"]]
     best = min(in_stock or matched, key=lambda v: v["price"])
     return {
@@ -200,7 +200,7 @@ def main():
             print(f"  ok   {src['id']:<22} ${res['price']:>7.2f}  {src['brand']} {src['name']}")
         except Exception as e:  # keep going; one bad source shouldn't stop the run
             failures += 1
-            msg = f"{type(e).__name__}: {e}"[:200]
+            msg = f"{type(e).__name__}: {e}"[:1000]
             item = {**base, **{k: prev.get(k) for k in ("price", "variant", "in_stock", "currency", "last_ok", "prev_price", "changed")},
                     "checked": stamp, "stale": True, "error": msg}
             print(f"  FAIL {src['id']:<22} {msg}", file=sys.stderr)
