@@ -1,14 +1,7 @@
 [
- {"id": "elegoo-pla-1kg", "brand": "Elegoo", "name": "PLA 1 kg", "material": "PLA", "kg": 1, "retailer": "Elegoo US", "type": "shopify",
-  "url": "https://us.elegoo.com/products/elegoo-pla-filament-1-75mm-3d-printer-filament-1kg-spool-2-2-lbs"},
- {"id": "elegoo-pla-10kg", "brand": "Elegoo", "name": "PLA 10 kg bundle", "material": "PLA", "kg": 10, "retailer": "Elegoo US", "type": "shopify",
-  "url": "https://us.elegoo.com/products/pla-filament-1-75mm-10kg"},
- {"id": "elegoo-pla-basic-refill", "brand": "Elegoo", "name": "PLA Basic refill", "material": "PLA", "kg": 1, "retailer": "Elegoo", "type": "shopify",
-  "url": "https://www.elegoo.com/products/pla-basic-filament-1-75mm-colored-1kg"},
- {"id": "polymaker-polyterra", "brand": "Polymaker", "name": "PolyTerra PLA", "material": "PLA", "kg": 1, "retailer": "Polymaker US", "type": "shopify",
-  "url": "https://us-wholesale.polymaker.com/products/polyterra-pla"},
- {"id": "prusament-pla-printedsolid", "brand": "Prusament", "name": "PLA 1 kg", "material": "PLA", "kg": 1, "retailer": "Printed Solid", "type": "shopify",
-  "variant_filter": "1kg|1 kg|^Default", "url": "https://www.printedsolid.com/products/prusament-pla-galaxy-green-1kg"},
- {"id": "polyterra-bh", "brand": "Polymaker", "name": "PolyTerra PLA", "material": "PLA", "kg": 1, "retailer": "B&H Photo", "type": "jsonld",
-  "url": "https://www.bhphotovideo.com/c/product/1720674-REG/polymaker_pm70905_polyterra_pla_1_75mm_1000g_rose.html"}
+ {"id": "elegoo-pla-1kg", "brand": "Elegoo", "name": "PLA 1 kg", "material": "PLA", "kg": 1, "retailer": "Elegoo US", "type": "shopify", "url": "https://us.elegoo.com/products/pla-filament-1-75mm-colored-1kg"},
+ {"id": "elegoo-pla-10kg", "brand": "Elegoo", "name": "PLA 10 kg bundle", "material": "PLA", "kg": 10, "retailer": "Elegoo US", "type": "shopify", "url": "https://us.elegoo.com/products/pla-filament-1-75mm-10kg"},
+ {"id": "elegoo-pla-basic-refill", "brand": "Elegoo", "name": "PLA Basic refill", "material": "PLA", "kg": 1, "retailer": "Elegoo", "type": "shopify", "url": "https://www.elegoo.com/products/pla-basic-filament-1-75mm-colored-1kg"},
+ {"id": "polymaker-polyterra", "brand": "Polymaker", "name": "PolyTerra PLA", "material": "PLA", "kg": 1, "retailer": "Polymaker", "type": "shopify", "url": "https://us.polymaker.com/products/polyterra-pla"},
+ {"id": "prusament-pla-printedsolid", "brand": "Prusament", "name": "PLA 1 kg", "material": "PLA", "kg": 1, "retailer": "Printed Solid", "type": "shopify", "variant_filter": "1kg|1 kg|^Default", "url": "https://www.printedsolid.com/products/prusament-pla-galaxy-green-1kg"}
 ]
