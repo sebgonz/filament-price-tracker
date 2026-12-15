@@ -31,7 +31,7 @@ def parse(body):
     for block in re.split(r"^###\s+", body or "", flags=re.M)[1:]:
         label, _, value = block.partition("\n")
         key = LABELS.get(label.strip().lower())
-        value = value.strip()
+        value = value.strip().split("\n\n")[0].strip()  # ignore anything after the first paragraph
         if key and value and value != "_No response_":
             fields[key] = value
     return fields
