@@ -1,0 +1,55 @@
+name: Add a price from an issue
+
+on:
+  issues:
+    types: [opened, reopened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  add:
+    # Only the repo owner (or collaborators) can add prices; others' issues are ignored.
+    if: >-
+      contains(github.event.issue.labels.*.name, 'price') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Save the price
+        id: save
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          RESULT_FILE: ${{ runner.temp }}/result.md
+        run: python scraper/add_manual.py
+      - name: Commit
+        if: success()
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add manual_prices.json
+          git diff --cached --quiet || git commit -m "Add manual price from #${{ github.event.issue.number }}"
+          git pull --rebase -q && git push
+      - name: Republish the page
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update-prices.yml --ref main
+      - name: Reply and close
+        if: always() && steps.save.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --body-file "$RUNNER_TEMP/result.md"
+          if [ "$OUTCOME" = "success" ]; then gh issue close ${{ github.event.issue.number }}; fi

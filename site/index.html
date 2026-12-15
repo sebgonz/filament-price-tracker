@@ -130,7 +130,7 @@ async function load(){
   try{
     const r=await fetch("data/prices.json?t="+Date.now(),{cache:"no-store"});
     const d=await r.json();UPDATED=d.updated;
-    SEED=(d.items||[]).filter(i=>i.price!=null).map(i=>({id:i.id,brand:i.brand,name:i.name+(i.variant&&i.variant!=="Default Title"?" ("+i.variant+")":""),mat:i.material,price:i.price,ship:0,kg:i.kg,shop:i.retailer,url:i.url,seen:i.stale?"stale, last ok "+ago(i.last_ok):ago(i.checked),stale:i.stale,oos:i.in_stock===false,prev:i.prev_price}));
+    SEED=(d.items||[]).filter(i=>i.price!=null).map(i=>({id:i.id,brand:i.brand,name:i.name+(i.variant&&i.variant!=="Default Title"?" ("+i.variant+")":""),mat:i.material,price:i.price,ship:0,kg:i.kg,shop:i.retailer,url:i.url,seen:i.manual?"added "+ago(i.checked)+", shown until "+i.expires:i.stale?"stale, last ok "+ago(i.last_ok):ago(i.checked),manual:!!i.manual,stale:i.stale,oos:i.in_stock===false,prev:i.prev_price}));
     $("updated").textContent=UPDATED?"Live prices, updated "+ago(UPDATED)+" ("+new Date(UPDATED).toLocaleString()+")":"No data yet: run the scraper";
   }catch(e){$("updated").textContent="Could not load data/prices.json: run the scraper, and serve this folder over HTTP"}
 }
@@ -177,7 +177,7 @@ function render(){
     const k=perKg(r),isBest=bestBy[r.mat]===r,isMine=mine.includes(r);
     const link=r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.shop||"Link")}</a>`:esc(r.shop||"");
     return `<div class="row${i===0&&s==="kg"?" top":""}">
-<div><h3>${esc(r.brand)} · ${esc(r.name)}</h3><div class="sub"><span class="tag${isBest?" best":""}">${esc(r.mat)}${isBest?" · best":""}</span>${isMine?'<span class="tag mine">yours</span>':""}${r.oos?'<span class="tag">out of stock</span>':""}${r.prev!=null&&r.prev!==r.price?`<span class="tag ${r.price<r.prev?"mine":""}">${r.price<r.prev?"↓":"↑"} from ${money(r.prev)}</span>`:""}${link}${r.seen?" · seen "+esc(r.seen):""}${isMine?`<button class="del" data-del="${esc(r.id)}" aria-label="Remove ${esc(r.brand)} ${esc(r.name)}">Remove</button>`:""}</div></div>
+<div><h3>${esc(r.brand)} · ${esc(r.name)}</h3><div class="sub"><span class="tag${isBest?" best":""}">${esc(r.mat)}${isBest?" · best":""}</span>${isMine?'<span class="tag mine">yours</span>':""}${r.oos?'<span class="tag">out of stock</span>':""}${r.manual?'<span class="tag">added by hand</span>':""}${r.prev!=null&&r.prev!==r.price?`<span class="tag ${r.price<r.prev?"mine":""}">${r.price<r.prev?"↓":"↑"} from ${money(r.prev)}</span>`:""}${link}${r.seen?" · seen "+esc(r.seen):""}${isMine?`<button class="del" data-del="${esc(r.id)}" aria-label="Remove ${esc(r.brand)} ${esc(r.name)}">Remove</button>`:""}</div></div>
 <div class="barc"><div class="bar"><i style="width:${Math.max(4,k/top*100).toFixed(1)}%"></i></div><div>${money(r.price)}${r.ship?" + "+money(r.ship)+" ship":""} for ${r.kg} kg</div></div>
 <div class="kg"><strong>${money(k)}</strong><span>per kg</span></div></div>`}).join(""):'<p class="empty">Nothing matches those filters. Try raising the max price or clearing the search.</p>';
   header();

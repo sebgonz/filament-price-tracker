@@ -22,6 +22,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "sources.json"
+MANUAL = ROOT / "manual_prices.json"
 OUT = ROOT / "site" / "data" / "prices.json"
 HISTORY = ROOT / "site" / "data" / "history.csv"
 
@@ -37,23 +38,47 @@ def now_iso():
 
 
 # ---------- Shopify ----------
+def _shopify_variants(base, session):
+    """Return variants with prices in dollars, trying .json then .js."""
+    r = session.get(base + ".json", timeout=TIMEOUT)
+    if r.ok:
+        try:
+            return [{"title": v.get("title", ""), "price": float(v["price"]), "available": v.get("available", True)}
+                    for v in r.json()["product"]["variants"]]
+        except (ValueError, KeyError):
+            pass
+    r2 = session.get(base + ".js", timeout=TIMEOUT)  # some stores disable .json but keep .js
+    if r2.ok:
+        try:
+            return [{"title": v.get("title", ""), "price": v["price"] / 100, "available": v.get("available", True)}
+                    for v in r2.json()["variants"]]
+        except (ValueError, KeyError, TypeError):
+            pass
+    raise requests.HTTPError(f"{r.status_code} for {base}.json and {r2.status_code} for .js")
+
+
 def fetch_shopify(src, session):
-    url = src["url"].split("?")[0].rstrip("/")
-    if not url.endswith(".json"):
-        url += ".json"
-    r = session.get(url, timeout=TIMEOUT)
-    r.raise_for_status()
-    product = r.json()["product"]
+    base = src["url"].split("?")[0].rstrip("/")
+    base = re.sub(r"\.(json|js)$", "", base)
+    try:
+        variants = _shopify_variants(base, session)
+    except requests.HTTPError as e:
+        if src.get("variant_filter"):
+            raise
+        try:  # not Shopify after all? read the page's schema.org price
+            return fetch_jsonld(src, session)
+        except Exception as e2:
+            raise ValueError(f"{e}; page fallback: {e2}") from None
     pattern = re.compile(src["variant_filter"], re.I) if src.get("variant_filter") else None
-    variants = [v for v in product.get("variants", []) if not pattern or pattern.search(v.get("title", ""))]
-    if not variants:
-        raise ValueError("no variants matched variant_filter")
-    in_stock = [v for v in variants if v.get("available", True)]
-    pool = in_stock or variants
-    best = min(pool, key=lambda v: float(v["price"]))
+    matched = [v for v in variants if not pattern or pattern.search(v["title"])]
+    if not matched:
+        sample = " | ".join(sorted({v["title"] for v in variants})[:8])
+        raise ValueError(f"no variants matched variant_filter; titles look like: {sample}")
+    in_stock = [v for v in matched if v["available"]]
+    best = min(in_stock or matched, key=lambda v: v["price"])
     return {
-        "price": float(best["price"]),
-        "variant": best.get("title", ""),
+        "price": best["price"],
+        "variant": best["title"],
         "in_stock": bool(in_stock),
         "currency": src.get("currency", "USD"),
     }
@@ -112,6 +137,25 @@ def fetch_jsonld(src, session):
 FETCHERS = {"shopify": fetch_shopify, "jsonld": fetch_jsonld}
 
 
+def manual_items():
+    """Prices added by hand (e.g. Amazon deals) that haven't expired yet."""
+    if not MANUAL.exists():
+        return []
+    today = datetime.now(timezone.utc).date().isoformat()
+    out = []
+    for m in json.loads(MANUAL.read_text()):
+        if m.get("expires", "9999") < today:
+            continue
+        out.append({
+            "id": m["id"], "brand": m["brand"], "name": m["name"], "material": m["material"],
+            "kg": m["kg"], "retailer": m.get("retailer", ""), "url": m.get("url", ""),
+            "price": round(m["price"] + m.get("shipping", 0), 2), "variant": "", "in_stock": True,
+            "currency": "USD", "checked": m["added"], "last_ok": m["added"], "stale": False,
+            "error": None, "manual": True, "expires": m.get("expires"),
+        })
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", help="fetch just this source id (for testing)")
@@ -161,6 +205,7 @@ def main():
         items.append(item)
 
     print(f"{len(sources) - failures}/{len(sources)} sources fetched")
+    items = [i for i in items if not i.get("manual")] + manual_items()
     if args.dry_run:
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)

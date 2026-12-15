@@ -1,0 +1,59 @@
+name: Add a price
+description: Add a deal you found (Amazon or anywhere) to the price page.
+title: "Price: "
+labels: ["price"]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      placeholder: https://www.amazon.com/dp/...
+    validations:
+      required: true
+  - type: input
+    id: brand
+    attributes:
+      label: Brand
+      placeholder: Sunlu
+    validations:
+      required: true
+  - type: input
+    id: product
+    attributes:
+      label: Product
+      placeholder: PLA+ black, 1 kg
+    validations:
+      required: true
+  - type: dropdown
+    id: material
+    attributes:
+      label: Material
+      options: [PLA, PLA+, PETG, ABS, ASA, TPU, Other]
+    validations:
+      required: true
+  - type: input
+    id: price
+    attributes:
+      label: Price (USD)
+      placeholder: "12.99"
+    validations:
+      required: true
+  - type: input
+    id: weight
+    attributes:
+      label: Total weight (kg)
+      description: For a 4-pack of 1 kg spools, enter 4.
+      value: "1"
+    validations:
+      required: true
+  - type: input
+    id: shipping
+    attributes:
+      label: Shipping (USD)
+      value: "0"
+  - type: input
+    id: days
+    attributes:
+      label: Show it for (days)
+      description: Deals end, so the price drops off the page after this.
+      value: "14"
